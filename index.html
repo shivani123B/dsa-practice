@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSA Mastery — FAANG Ready</title>
+  <style>
+    :root {
+      --bg-primary: #0a0f1e;
+      --bg-card: #111827;
+      --bg-card2: #1a2235;
+      --bg-hover: #1f2d45;
+      --border: #1f2937;
+      --border-bright: #2d3f5a;
+      --text-primary: #f0f6ff;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --easy: #22c55e;
+      --medium: #f59e0b;
+      --hard: #ef4444;
+      --faang: #a855f7;
+      --accent: #3b82f6;
+      --accent-glow: rgba(59,130,246,0.15);
+      --timer-active: #f59e0b;
+      --radius: 8px;
+      --radius-lg: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(10,15,30,0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      gap: 16px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+    .logo-icon {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, #3b82f6, #a855f7);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 900;
+    }
+    .logo span { color: #60a5fa; }
+
+    .header-stats {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .stat-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .stat-chip .val { color: var(--text-primary); font-weight: 600; }
+    .stat-chip.timer-chip { border-color: #f59e0b44; background: #f59e0b0d; }
+    .stat-chip.timer-chip .val { color: var(--timer-active); font-family: 'Courier New', monospace; font-size: 0.85rem; }
+
+    /* ── GLOBAL PROGRESS ── */
+    .global-progress {
+      background: var(--border);
+      height: 3px;
+    }
+    .global-progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #3b82f6, #a855f7);
+      transition: width 0.5s ease;
+    }
+
+    /* ── LAYOUT ── */
+    .layout {
+      display: flex;
+      min-height: calc(100vh - 63px);
+    }
+
+    /* ── SIDEBAR ── */
+    aside {
+      width: 240px;
+      min-width: 240px;
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      padding: 20px 0;
+      position: sticky;
+      top: 63px;
+      height: calc(100vh - 63px);
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+    aside::-webkit-scrollbar { width: 4px; }
+    aside::-webkit-scrollbar-track { background: transparent; }
+    aside::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    .sidebar-title {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 0 16px 8px;
+    }
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 16px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      border-left: 2px solid transparent;
+      transition: all 0.15s;
+      text-decoration: none;
+      gap: 8px;
+    }
+    .sidebar-link:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .sidebar-link.active { border-left-color: var(--accent); background: var(--accent-glow); color: var(--text-primary); }
+    .sidebar-link .cat-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .sidebar-link .cat-name { flex: 1; }
+    .sidebar-link .cat-count {
+      font-size: 0.72rem;
+      background: var(--border);
+      border-radius: 10px;
+      padding: 1px 6px;
+      color: var(--text-muted);
+    }
+    .sidebar-link .cat-prog {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .sidebar-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 12px 16px;
+    }
+
+    /* ── MAIN ── */
+    main {
+      flex: 1;
+      padding: 24px;
+      min-width: 0;
+    }
+
+    /* ── TOP CONTROLS ── */
+    .controls {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 200px;
+    }
+    .search-icon {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      color: var(--text-muted); font-size: 14px; pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 12px 8px 36px;
+      color: var(--text-primary);
+      font-size: 0.875rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .search-input:focus { border-color: var(--accent); }
+    .search-input::placeholder { color: var(--text-muted); }
+
+    .filter-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filter-btn {
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-weight: 500;
+    }
+    .filter-btn:hover { border-color: var(--border-bright); color: var(--text-primary); }
+    .filter-btn.active { background: var(--accent); border-color: var(--accent); color: white; }
+    .filter-btn.easy.active { background: var(--easy); border-color: var(--easy); }
+    .filter-btn.medium.active { background: var(--medium); border-color: var(--medium); }
+    .filter-btn.hard.active { background: var(--hard); border-color: var(--hard); }
+    .filter-btn.faang.active { background: var(--faang); border-color: var(--faang); }
+
+    /* ── CATEGORY SECTION ── */
+    .category-section { margin-bottom: 32px; }
+    .category-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+    }
+    .category-header:hover .cat-toggle { color: var(--text-primary); }
+    .cat-badge {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .cat-title { font-size: 1rem; font-weight: 700; flex: 1; }
+    .cat-meta {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 0.78rem; color: var(--text-muted);
+    }
+    .cat-progress-mini {
+      display: flex; align-items: center; gap: 6px;
+    }
+    .cat-bar {
+      width: 80px; height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .cat-bar-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 0.4s ease;
+    }
+    .cat-toggle { color: var(--text-muted); transition: transform 0.2s; }
+    .cat-toggle.collapsed { transform: rotate(-90deg); }
+
+    /* ── TABLE ── */
+    .problem-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .problem-table thead th {
+      padding: 10px 14px;
+      text-align: left;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background: var(--bg-card2);
+      border-bottom: 1px solid var(--border);
+    }
+    .problem-table tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+    .problem-table tbody tr:last-child { border-bottom: none; }
+    .problem-table tbody tr:hover { background: var(--bg-hover); }
+    .problem-table tbody tr.timer-active {
+      background: rgba(245,158,11,0.06);
+      border-left: 2px solid var(--timer-active);
+    }
+    .problem-table tbody tr.all-done {
+      background: rgba(34,197,94,0.04);
+    }
+
+    .problem-table td {
+      padding: 11px 14px;
+      font-size: 0.85rem;
+      vertical-align: middle;
+    }
+
+    .td-num { color: var(--text-muted); width: 40px; font-size: 0.78rem; }
+
+    .problem-link {
+      color: var(--text-primary);
+      text-decoration: none;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.15s;
+    }
+    .problem-link:hover { color: #60a5fa; }
+    .problem-link .ext-icon { font-size: 10px; color: var(--text-muted); }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .badge-easy { background: rgba(34,197,94,0.15); color: var(--easy); }
+    .badge-medium { background: rgba(245,158,11,0.15); color: var(--medium); }
+    .badge-hard { background: rgba(239,68,68,0.15); color: var(--hard); }
+    .badge-faang {
+      background: rgba(168,85,247,0.15);
+      color: var(--faang);
+      border: 1px solid rgba(168,85,247,0.25);
+    }
+
+    /* ── CHECKBOXES ── */
+    .checkboxes-cell { white-space: nowrap; }
+    .cb-group {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+    .cb-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .cb-label {
+      font-size: 0.6rem;
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+    .cb-item input[type="checkbox"] { display: none; }
+    .cb-item label {
+      width: 20px; height: 20px;
+      border: 2px solid var(--border-bright);
+      border-radius: 5px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px;
+      transition: all 0.15s;
+      background: transparent;
+      color: transparent;
+    }
+    .cb-item input:checked + label {
+      border-color: transparent;
+      color: white;
+    }
+    .cb-first input:checked + label { background: #3b82f6; }
+    .cb-understand input:checked + label { background: #f59e0b; }
+    .cb-perfect input:checked + label { background: #22c55e; }
+    .cb-item label:hover { border-color: var(--accent); transform: scale(1.1); }
+
+    /* ── PROBLEM TIMER ── */
+    .timer-cell { white-space: nowrap; }
+    .timer-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .timer-display {
+      font-family: 'Courier New', monospace;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      min-width: 52px;
+    }
+    .timer-display.active { color: var(--timer-active); }
+    .timer-btn {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      border: 1px solid var(--border-bright);
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px;
+      transition: all 0.15s;
+    }
+    .timer-btn:hover { background: var(--bg-hover); color: var(--text-primary); border-color: var(--accent); }
+    .timer-btn.running { border-color: var(--timer-active); color: var(--timer-active); background: rgba(245,158,11,0.1); }
+
+    /* ── STATS OVERVIEW ── */
+    .stats-overview {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .stat-icon {
+      width: 36px; height: 36px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .stat-card-info { flex: 1; }
+    .stat-card-value { font-size: 1.3rem; font-weight: 700; line-height: 1; }
+    .stat-card-label { font-size: 0.72rem; color: var(--text-muted); margin-top: 3px; }
+
+    /* ── PLAN BANNER ── */
+    .plan-banner {
+      background: linear-gradient(135deg, rgba(59,130,246,0.12), rgba(168,85,247,0.12));
+      border: 1px solid rgba(168,85,247,0.25);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .plan-icon { font-size: 28px; }
+    .plan-text h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 3px; }
+    .plan-text p { font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5; }
+    .plan-text span { color: #a78bfa; font-weight: 600; }
+
+    /* ── MONTH TAGS ── */
+    .month-tag {
+      font-size: 0.65rem;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 8px;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .m0 { background: rgba(163,230,53,0.2); color: #a3e635; }
+    .m1 { background: rgba(59,130,246,0.2); color: #60a5fa; }
+    .m2 { background: rgba(168,85,247,0.2); color: #c084fc; }
+    .m3 { background: rgba(34,197,94,0.2); color: #4ade80; }
+    .m4 { background: rgba(245,158,11,0.2); color: #fbbf24; }
+    .m5 { background: rgba(239,68,68,0.2); color: #f87171; }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+    }
+    .empty-state .emoji { font-size: 48px; margin-bottom: 12px; }
+    .empty-state p { font-size: 0.9rem; }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    scrollbar-width: thin;
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      aside { display: none; }
+      .header-stats { gap: 10px; }
+      .stat-chip:not(.timer-chip) { display: none; }
+    }
+    @media (max-width: 680px) {
+      main { padding: 12px; }
+      .problem-table thead th:nth-child(2),
+      .problem-table tbody td:nth-child(2) { display: none; }
+      .cb-group { gap: 10px; }
+    }
+    @media (max-width: 520px) {
+      .problem-table thead th:nth-child(5),
+      .problem-table tbody td:nth-child(5) { display: none; }
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+    .pulsing { animation: pulse 1.5s infinite; }
+
+    .fade-in { animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+    /* ── TOOLTIP ── */
+    [data-tip] { position: relative; }
+    [data-tip]:hover::after {
+      content: attr(data-tip);
+      position: absolute;
+      bottom: 100%; left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 50;
+      margin-bottom: 4px;
+    }
+
+    /* ── RESET BTN ── */
+    .reset-btn {
+      padding: 6px 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .reset-btn:hover { border-color: var(--hard); color: var(--hard); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">D</div>
+    DSA <span>Mastery</span>
+  </div>
+  <div class="header-stats">
+    <div class="stat-chip">
+      <span>Solved</span>
+      <span class="val" id="hdr-solved">0</span>
+      <span>/</span>
+      <span class="val" id="hdr-total">0</span>
+    </div>
+    <div class="stat-chip">
+      <span>🟢</span><span class="val" id="hdr-easy">0</span>
+      <span>🟡</span><span class="val" id="hdr-medium">0</span>
+      <span>🔴</span><span class="val" id="hdr-hard">0</span>
+    </div>
+    <div class="stat-chip timer-chip" data-tip="Total session time">
+      ⏱ <span class="val" id="global-timer">00:00:00</span>
+    </div>
+    <button class="reset-btn" onclick="resetAll()">Reset All</button>
+  </div>
+</header>
+<div class="global-progress">
+  <div class="global-progress-bar" id="global-bar" style="width:0%"></div>
+</div>
+
+<div class="layout">
+  <aside id="sidebar"></aside>
+  <main>
+    <div class="plan-banner">
+      <div class="plan-icon">🎯</div>
+      <div class="plan-text">
+        <h3>Zero-to-FAANG Roadmap (5 Months + Pre-work)</h3>
+        <p>
+          <span style="color:#a3e635">Pre-work</span>: Foundations, Strings, Sorting, Recursion (absolute beginners start here) &nbsp;|&nbsp;
+          <span>Month 1</span>: Arrays, Hashing, Two Pointers, Sliding Window, Stack &nbsp;|&nbsp;
+          <span>Month 2</span>: Linked List, Binary Search, Trees, Tries &nbsp;|&nbsp;
+          <span>Month 3</span>: Heap, Backtracking, Graphs &nbsp;|&nbsp;
+          <span>Month 4</span>: Advanced Graphs, 1-D &amp; 2-D DP &nbsp;|&nbsp;
+          <span>Month 5</span>: Greedy, Intervals, Math, Bit Manipulation + Mock Interviews
+        </p>
+      </div>
+    </div>
+
+    <div class="stats-overview">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(59,130,246,0.15);">📋</div>
+        <div class="stat-card-info">
+          <div class="stat-card-value" id="ov-total">0</div>
+          <div class="stat-card-label">Total Problems</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(34,197,94,0.15);">✅</div>
+        <div class="stat-card-info">
+          <div class="stat-card-value" id="ov-perfected">0</div>
+          <div class="stat-card-label">Perfected</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(245,158,11,0.15);">🧠</div>
+        <div class="stat-card-info">
+          <div class="stat-card-value" id="ov-understood">0</div>
+          <div class="stat-card-label">Understood</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(168,85,247,0.15);">⭐</div>
+        <div class="stat-card-info">
+          <div class="stat-card-value" id="ov-faang">0</div>
+          <div class="stat-card-label">FAANG Solved</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(239,68,68,0.15);">⏰</div>
+        <div class="stat-card-info">
+          <div class="stat-card-value" id="ov-time">0h 0m</div>
+          <div class="stat-card-label">Total Practice Time</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input class="search-input" id="search" type="text" placeholder="Search problems..." oninput="applyFilters()" />
+      </div>
+      <div class="filter-btns">
+        <button class="filter-btn active" data-filter="all" onclick="setFilter('all',this)">All</button>
+        <button class="filter-btn easy" data-filter="Easy" onclick="setFilter('Easy',this)">Easy</button>
+        <button class="filter-btn medium" data-filter="Medium" onclick="setFilter('Medium',this)">Medium</button>
+        <button class="filter-btn hard" data-filter="Hard" onclick="setFilter('Hard',this)">Hard</button>
+        <button class="filter-btn faang" data-filter="faang" onclick="setFilter('faang',this)">⭐ FAANG</button>
+        <button class="filter-btn" data-filter="unsolved" onclick="setFilter('unsolved',this)">Unsolved</button>
+      </div>
+    </div>
+
+    <div id="problem-list"></div>
+  </main>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+//  PROBLEM DATA
+// ══════════════════════════════════════════════
+const CATEGORIES = [
+  // ── PRE-WORK (Month 0) ─────────────────────────────
+  {
+    id: 'foundations',
+    name: 'Foundations (Beginner Warm-Up)',
+    color: '#a3e635',
+    month: 0,
+    problems: [
+      { id:'fizzbuzz', name:'FizzBuzz', diff:'Easy', faang:true, link:'https://leetcode.com/problems/fizz-buzz/' },
+      { id:'palindrome-num', name:'Palindrome Number', diff:'Easy', faang:true, link:'https://leetcode.com/problems/palindrome-number/' },
+      { id:'reverse-int', name:'Reverse Integer', diff:'Medium', faang:true, link:'https://leetcode.com/problems/reverse-integer/' },
+      { id:'roman-to-int', name:'Roman to Integer', diff:'Easy', faang:true, link:'https://leetcode.com/problems/roman-to-integer/' },
+      { id:'int-to-roman', name:'Integer to Roman', diff:'Medium', faang:true, link:'https://leetcode.com/problems/integer-to-roman/' },
+      { id:'power-of-two', name:'Power of Two', diff:'Easy', faang:false, link:'https://leetcode.com/problems/power-of-two/' },
+      { id:'power-of-three', name:'Power of Three', diff:'Easy', faang:false, link:'https://leetcode.com/problems/power-of-three/' },
+      { id:'count-primes', name:'Count Primes', diff:'Medium', faang:true, link:'https://leetcode.com/problems/count-primes/' },
+      { id:'sqrt-x', name:'Sqrt(x)', diff:'Easy', faang:true, link:'https://leetcode.com/problems/sqrtx/' },
+      { id:'add-binary', name:'Add Binary', diff:'Easy', faang:true, link:'https://leetcode.com/problems/add-binary/' },
+      { id:'climbing-stairs-b', name:'Climbing Stairs (Intro to DP)', diff:'Easy', faang:true, link:'https://leetcode.com/problems/climbing-stairs/' },
+      { id:'majority-elem', name:'Majority Element', diff:'Easy', faang:true, link:'https://leetcode.com/problems/majority-element/' },
+      { id:'running-sum', name:'Running Sum of 1d Array', diff:'Easy', faang:false, link:'https://leetcode.com/problems/running-sum-of-1d-array/' },
+      { id:'richest-customer', name:'Richest Customer Wealth', diff:'Easy', faang:false, link:'https://leetcode.com/problems/richest-customer-wealth/' },
+      { id:'kids-candy', name:'Kids With the Greatest Number of Candies', diff:'Easy', faang:false, link:'https://leetcode.com/problems/kids-with-the-greatest-number-of-candies/' },
+      { id:'shuffle-array', name:'Shuffle the Array', diff:'Easy', faang:false, link:'https://leetcode.com/problems/shuffle-the-array/' },
+      { id:'num-of-steps', name:'Number of Steps to Reduce to Zero', diff:'Easy', faang:false, link:'https://leetcode.com/problems/number-of-steps-to-reduce-a-number-to-zero/' },
+      { id:'defang-ip', name:'Defanging an IP Address', diff:'Easy', faang:false, link:'https://leetcode.com/problems/defanging-an-ip-address/' },
+    ]
+  },
+  {
+    id: 'strings',
+    name: 'Strings',
+    color: '#34d399',
+    month: 0,
+    problems: [
+      { id:'reverse-string', name:'Reverse String', diff:'Easy', faang:true, link:'https://leetcode.com/problems/reverse-string/' },
+      { id:'reverse-vowels', name:'Reverse Vowels of a String', diff:'Easy', faang:false, link:'https://leetcode.com/problems/reverse-vowels-of-a-string/' },
+      { id:'first-unique-char', name:'First Unique Character in a String', diff:'Easy', faang:true, link:'https://leetcode.com/problems/first-unique-character-in-a-string/' },
+      { id:'longest-common-prefix', name:'Longest Common Prefix', diff:'Easy', faang:true, link:'https://leetcode.com/problems/longest-common-prefix/' },
+      { id:'implement-strstr', name:'Find the Index of the First Occurrence in a String', diff:'Easy', faang:true, link:'https://leetcode.com/problems/find-the-index-of-the-first-occurrence-in-a-string/' },
+      { id:'ransom-note', name:'Ransom Note', diff:'Easy', faang:true, link:'https://leetcode.com/problems/ransom-note/' },
+      { id:'isomorphic-strings', name:'Isomorphic Strings', diff:'Easy', faang:false, link:'https://leetcode.com/problems/isomorphic-strings/' },
+      { id:'is-subsequence', name:'Is Subsequence', diff:'Easy', faang:true, link:'https://leetcode.com/problems/is-subsequence/' },
+      { id:'length-last-word', name:'Length of Last Word', diff:'Easy', faang:false, link:'https://leetcode.com/problems/length-of-last-word/' },
+      { id:'reverse-words', name:'Reverse Words in a String', diff:'Medium', faang:true, link:'https://leetcode.com/problems/reverse-words-in-a-string/' },
+      { id:'string-compress', name:'String Compression', diff:'Medium', faang:true, link:'https://leetcode.com/problems/string-compression/' },
+      { id:'count-say', name:'Count and Say', diff:'Medium', faang:false, link:'https://leetcode.com/problems/count-and-say/' },
+      { id:'atoi', name:'String to Integer (atoi)', diff:'Medium', faang:true, link:'https://leetcode.com/problems/string-to-integer-atoi/' },
+      { id:'zigzag-convert', name:'Zigzag Conversion', diff:'Medium', faang:false, link:'https://leetcode.com/problems/zigzag-conversion/' },
+      { id:'multiply-strings-s', name:'Multiply Strings', diff:'Medium', faang:false, link:'https://leetcode.com/problems/multiply-strings/' },
+    ]
+  },
+  {
+    id: 'sorting',
+    name: 'Sorting Algorithms',
+    color: '#fb7185',
+    month: 0,
+    problems: [
+      { id:'merge-sorted-array', name:'Merge Sorted Array', diff:'Easy', faang:true, link:'https://leetcode.com/problems/merge-sorted-array/' },
+      { id:'sort-colors', name:'Sort Colors (Dutch National Flag)', diff:'Medium', faang:true, link:'https://leetcode.com/problems/sort-colors/' },
+      { id:'sort-array-parity', name:'Sort Array by Parity', diff:'Easy', faang:false, link:'https://leetcode.com/problems/sort-array-by-parity/' },
+      { id:'largest-number', name:'Largest Number', diff:'Medium', faang:true, link:'https://leetcode.com/problems/largest-number/' },
+      { id:'sort-array-freq', name:'Sort Array by Increasing Frequency', diff:'Easy', faang:false, link:'https://leetcode.com/problems/sort-array-by-increasing-frequency/' },
+      { id:'relative-sort', name:'Relative Sort Array', diff:'Easy', faang:false, link:'https://leetcode.com/problems/relative-sort-array/' },
+      { id:'maximum-units', name:'Maximum Units on a Truck', diff:'Easy', faang:false, link:'https://leetcode.com/problems/maximum-units-on-a-truck/' },
+      { id:'wiggle-sort', name:'Wiggle Sort', diff:'Medium', faang:false, link:'https://leetcode.com/problems/wiggle-sort/' },
+    ]
+  },
+  {
+    id: 'recursion',
+    name: 'Recursion & Divide/Conquer',
+    color: '#f472b6',
+    month: 0,
+    problems: [
+      { id:'fibonacci', name:'Fibonacci Number', diff:'Easy', faang:true, link:'https://leetcode.com/problems/fibonacci-number/' },
+      { id:'power-func', name:'Pow(x, n)', diff:'Medium', faang:true, link:'https://leetcode.com/problems/powx-n/' },
+      { id:'flood-fill', name:'Flood Fill', diff:'Easy', faang:true, link:'https://leetcode.com/problems/flood-fill/' },
+      { id:'merge-sort-list', name:'Sort List (Merge Sort on LL)', diff:'Medium', faang:true, link:'https://leetcode.com/problems/sort-list/' },
+      { id:'search-bst', name:'Search in a Binary Search Tree', diff:'Easy', faang:false, link:'https://leetcode.com/problems/search-in-a-binary-search-tree/' },
+      { id:'n-ary-depth', name:'Maximum Depth of N-ary Tree', diff:'Easy', faang:false, link:'https://leetcode.com/problems/maximum-depth-of-n-ary-tree/' },
+      { id:'merge-two-sorted-r', name:'Merge Two Sorted Lists (Recursive)', diff:'Easy', faang:true, link:'https://leetcode.com/problems/merge-two-sorted-lists/' },
+      { id:'reverse-ll-rec', name:'Reverse Linked List (Recursive)', diff:'Easy', faang:true, link:'https://leetcode.com/problems/reverse-linked-list/' },
+    ]
+  },
+  // ── MONTH 1+ ──────────────────────────────────────
+  {
+    id: 'arrays',
+    name: 'Arrays & Hashing',
+    color: '#3b82f6',
+    month: 1,
+    problems: [
+      { id:'contains-dup', name:'Contains Duplicate', diff:'Easy', faang:true, link:'https://leetcode.com/problems/contains-duplicate/' },
+      { id:'valid-anagram', name:'Valid Anagram', diff:'Easy', faang:true, link:'https://leetcode.com/problems/valid-anagram/' },
+      { id:'two-sum', name:'Two Sum', diff:'Easy', faang:true, link:'https://leetcode.com/problems/two-sum/' },
+      { id:'group-anagrams', name:'Group Anagrams', diff:'Medium', faang:true, link:'https://leetcode.com/problems/group-anagrams/' },
+      { id:'top-k-freq', name:'Top K Frequent Elements', diff:'Medium', faang:true, link:'https://leetcode.com/problems/top-k-frequent-elements/' },
+      { id:'product-except-self', name:'Product of Array Except Self', diff:'Medium', faang:true, link:'https://leetcode.com/problems/product-of-array-except-self/' },
+      { id:'valid-sudoku', name:'Valid Sudoku', diff:'Medium', faang:false, link:'https://leetcode.com/problems/valid-sudoku/' },
+      { id:'encode-decode', name:'Encode and Decode Strings', diff:'Medium', faang:true, link:'https://leetcode.com/problems/encode-and-decode-strings/' },
+      { id:'longest-consec', name:'Longest Consecutive Sequence', diff:'Medium', faang:true, link:'https://leetcode.com/problems/longest-consecutive-sequence/' },
+      { id:'move-zeroes', name:'Move Zeroes', diff:'Easy', faang:true, link:'https://leetcode.com/problems/move-zeroes/' },
+      { id:'remove-dup-sorted', name:'Remove Duplicates from Sorted Array', diff:'Easy', faang:true, link:'https://leetcode.com/problems/remove-duplicates-from-sorted-array/' },
+      { id:'squares-sorted', name:'Squares of a Sorted Array', diff:'Easy', faang:true, link:'https://leetcode.com/problems/squares-of-a-sorted-array/' },
+      { id:'find-disappeared', name:'Find All Numbers Disappeared in an Array', diff:'Easy', faang:true, link:'https://leetcode.com/problems/find-all-numbers-disappeared-in-an-array/' },
+      { id:'pascal-triangle', name:"Pascal's Triangle", diff:'Easy', faang:true, link:'https://leetcode.com/problems/pascals-triangle/' },
+      { id:'best-stock-2', name:'Best Time to Buy and Sell Stock II', diff:'Medium', faang:true, link:'https://leetcode.com/problems/best-time-to-buy-and-sell-stock-ii/' },
+      { id:'rotate-array', name:'Rotate Array', diff:'Medium', faang:true, link:'https://leetcode.com/problems/rotate-array/' },
+      { id:'subarray-sum-k', name:'Subarray Sum Equals K', diff:'Medium', faang:true, link:'https://leetcode.com/problems/subarray-sum-equals-k/' },
+    ]
+  },
+  {
+    id: 'two-pointers',
+    name: 'Two Pointers',
+    color: '#8b5cf6',
+    month: 1,
+    problems: [
+      { id:'valid-palindrome', name:'Valid Palindrome', diff:'Easy', faang:true, link:'https://leetcode.com/problems/valid-palindrome/' },
+      { id:'two-sum-sorted', name:'Two Sum II – Input Array Is Sorted', diff:'Medium', faang:true, link:'https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/' },
+      { id:'three-sum', name:'3Sum', diff:'Medium', faang:true, link:'https://leetcode.com/problems/3sum/' },
+      { id:'three-sum-closest', name:'3Sum Closest', diff:'Medium', faang:true, link:'https://leetcode.com/problems/3sum-closest/' },
+      { id:'four-sum', name:'4Sum', diff:'Medium', faang:true, link:'https://leetcode.com/problems/4sum/' },
+      { id:'container-water', name:'Container With Most Water', diff:'Medium', faang:true, link:'https://leetcode.com/problems/container-with-most-water/' },
+      { id:'sort-colors-tp', name:'Sort Colors (Two Pointer variant)', diff:'Medium', faang:true, link:'https://leetcode.com/problems/sort-colors/' },
+      { id:'trapping-rain', name:'Trapping Rain Water', diff:'Hard', faang:true, link:'https://leetcode.com/problems/trapping-rain-water/' },
+    ]
+  },
+  {
+    id: 'sliding-window',
+    name: 'Sliding Window',
+    color: '#06b6d4',
+    month: 1,
+    problems: [
+      { id:'best-time-stock', name:'Best Time to Buy and Sell Stock', diff:'Easy', faang:true, link:'https://leetcode.com/problems/best-time-to-buy-and-sell-stock/' },
+      { id:'longest-no-repeat', name:'Longest Substring Without Repeating Characters', diff:'Medium', faang:true, link:'https://leetcode.com/problems/longest-substring-without-repeating-characters/' },
+      { id:'longest-repeating', name:'Longest Repeating Character Replacement', diff:'Medium', faang:true, link:'https://leetcode.com/problems/longest-repeating-character-replacement/' },
+      { id:'perm-in-string', name:'Permutation in String', diff:'Medium', faang:true, link:'https://leetcode.com/problems/permutation-in-string/' },
+      { id:'min-window-sub', name:'Minimum Window Substring', diff:'Hard', faang:true, link:'https://leetcode.com/problems/minimum-window-substring/' },
+      { id:'sliding-max', name:'Sliding Window Maximum', diff:'Hard', faang:true, link:'https://leetcode.com/problems/sliding-window-maximum/' },
+    ]
+  },
+  {
+    id: 'stack',
+    name: 'Stack',
+    color: '#f97316',
+    month: 1,
+    problems: [
+      { id:'valid-parens', name:'Valid Parentheses', diff:'Easy', faang:true, link:'https://leetcode.com/problems/valid-parentheses/' },
+      { id:'min-stack', name:'Min Stack', diff:'Medium', faang:true, link:'https://leetcode.com/problems/min-stack/' },
+      { id:'eval-rpn', name:'Evaluate Reverse Polish Notation', diff:'Medium', faang:false, link:'https://leetcode.com/problems/evaluate-reverse-polish-notation/' },
+      { id:'gen-parens', name:'Generate Parentheses', diff:'Medium', faang:true, link:'https://leetcode.com/problems/generate-parentheses/' },
+      { id:'daily-temps', name:'Daily Temperatures', diff:'Medium', faang:true, link:'https://leetcode.com/problems/daily-temperatures/' },
+      { id:'car-fleet', name:'Car Fleet', diff:'Medium', faang:false, link:'https://leetcode.com/problems/car-fleet/' },
+      { id:'largest-rect', name:'Largest Rectangle in Histogram', diff:'Hard', faang:true, link:'https://leetcode.com/problems/largest-rectangle-in-histogram/' },
+    ]
+  },
+  {
+    id: 'binary-search',
+    name: 'Binary Search',
+    color: '#eab308',
+    month: 2,
+    problems: [
+      { id:'binary-search', name:'Binary Search', diff:'Easy', faang:true, link:'https://leetcode.com/problems/binary-search/' },
+      { id:'search-2d', name:'Search a 2D Matrix', diff:'Medium', faang:true, link:'https://leetcode.com/problems/search-a-2d-matrix/' },
+      { id:'koko-bananas', name:'Koko Eating Bananas', diff:'Medium', faang:true, link:'https://leetcode.com/problems/koko-eating-bananas/' },
+      { id:'find-min-rotated', name:'Find Minimum in Rotated Sorted Array', diff:'Medium', faang:true, link:'https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/' },
+      { id:'search-rotated', name:'Search in Rotated Sorted Array', diff:'Medium', faang:true, link:'https://leetcode.com/problems/search-in-rotated-sorted-array/' },
+      { id:'time-based-kv', name:'Time Based Key-Value Store', diff:'Medium', faang:true, link:'https://leetcode.com/problems/time-based-key-value-store/' },
+      { id:'median-two-sorted', name:'Median of Two Sorted Arrays', diff:'Hard', faang:true, link:'https://leetcode.com/problems/median-of-two-sorted-arrays/' },
+    ]
+  },
+  {
+    id: 'linked-list',
+    name: 'Linked List',
+    color: '#ec4899',
+    month: 2,
+    problems: [
+      { id:'delete-ll-node', name:'Delete Node in a Linked List', diff:'Medium', faang:false, link:'https://leetcode.com/problems/delete-node-in-a-linked-list/' },
+      { id:'middle-ll', name:'Middle of the Linked List', diff:'Easy', faang:true, link:'https://leetcode.com/problems/middle-of-the-linked-list/' },
+      { id:'intersect-ll', name:'Intersection of Two Linked Lists', diff:'Easy', faang:true, link:'https://leetcode.com/problems/intersection-of-two-linked-lists/' },
+      { id:'palindrome-ll', name:'Palindrome Linked List', diff:'Easy', faang:true, link:'https://leetcode.com/problems/palindrome-linked-list/' },
+      { id:'reverse-ll', name:'Reverse Linked List', diff:'Easy', faang:true, link:'https://leetcode.com/problems/reverse-linked-list/' },
+      { id:'merge-two-lists', name:'Merge Two Sorted Lists', diff:'Easy', faang:true, link:'https://leetcode.com/problems/merge-two-sorted-lists/' },
+      { id:'reorder-list', name:'Reorder List', diff:'Medium', faang:true, link:'https://leetcode.com/problems/reorder-list/' },
+      { id:'remove-nth', name:'Remove Nth Node From End of List', diff:'Medium', faang:true, link:'https://leetcode.com/problems/remove-nth-node-from-end-of-list/' },
+      { id:'copy-random', name:'Copy List with Random Pointer', diff:'Medium', faang:true, link:'https://leetcode.com/problems/copy-list-with-random-pointer/' },
+      { id:'add-two-nums', name:'Add Two Numbers', diff:'Medium', faang:true, link:'https://leetcode.com/problems/add-two-numbers/' },
+      { id:'ll-cycle', name:'Linked List Cycle', diff:'Easy', faang:true, link:'https://leetcode.com/problems/linked-list-cycle/' },
+      { id:'find-dup', name:'Find the Duplicate Number', diff:'Medium', faang:true, link:'https://leetcode.com/problems/find-the-duplicate-number/' },
+      { id:'lru-cache', name:'LRU Cache', diff:'Medium', faang:true, link:'https://leetcode.com/problems/lru-cache/' },
+      { id:'merge-k-lists', name:'Merge K Sorted Lists', diff:'Hard', faang:true, link:'https://leetcode.com/problems/merge-k-sorted-lists/' },
+      { id:'reverse-k-group', name:'Reverse Nodes in k-Group', diff:'Hard', faang:true, link:'https://leetcode.com/problems/reverse-nodes-in-k-group/' },
+    ]
+  },
+  {
+    id: 'trees',
+    name: 'Trees',
+    color: '#22c55e',
+    month: 2,
+    problems: [
+      { id:'preorder-traversal', name:'Binary Tree Preorder Traversal', diff:'Easy', faang:false, link:'https://leetcode.com/problems/binary-tree-preorder-traversal/' },
+      { id:'inorder-traversal', name:'Binary Tree Inorder Traversal', diff:'Easy', faang:false, link:'https://leetcode.com/problems/binary-tree-inorder-traversal/' },
+      { id:'postorder-traversal', name:'Binary Tree Postorder Traversal', diff:'Easy', faang:false, link:'https://leetcode.com/problems/binary-tree-postorder-traversal/' },
+      { id:'symmetric-tree', name:'Symmetric Tree', diff:'Easy', faang:true, link:'https://leetcode.com/problems/symmetric-tree/' },
+      { id:'path-sum', name:'Path Sum', diff:'Easy', faang:true, link:'https://leetcode.com/problems/path-sum/' },
+      { id:'min-depth-tree', name:'Minimum Depth of Binary Tree', diff:'Easy', faang:false, link:'https://leetcode.com/problems/minimum-depth-of-binary-tree/' },
+      { id:'invert-tree', name:'Invert Binary Tree', diff:'Easy', faang:true, link:'https://leetcode.com/problems/invert-binary-tree/' },
+      { id:'max-depth', name:'Maximum Depth of Binary Tree', diff:'Easy', faang:true, link:'https://leetcode.com/problems/maximum-depth-of-binary-tree/' },
+      { id:'diameter-tree', name:'Diameter of Binary Tree', diff:'Easy', faang:true, link:'https://leetcode.com/problems/diameter-of-binary-tree/' },
+      { id:'balanced-tree', name:'Balanced Binary Tree', diff:'Easy', faang:true, link:'https://leetcode.com/problems/balanced-binary-tree/' },
+      { id:'same-tree', name:'Same Tree', diff:'Easy', faang:true, link:'https://leetcode.com/problems/same-tree/' },
+      { id:'subtree', name:'Subtree of Another Tree', diff:'Easy', faang:true, link:'https://leetcode.com/problems/subtree-of-another-tree/' },
+      { id:'lca-bst', name:'Lowest Common Ancestor of a BST', diff:'Medium', faang:true, link:'https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/' },
+      { id:'level-order', name:'Binary Tree Level Order Traversal', diff:'Medium', faang:true, link:'https://leetcode.com/problems/binary-tree-level-order-traversal/' },
+      { id:'right-side-view', name:'Binary Tree Right Side View', diff:'Medium', faang:true, link:'https://leetcode.com/problems/binary-tree-right-side-view/' },
+      { id:'count-good-nodes', name:'Count Good Nodes in Binary Tree', diff:'Medium', faang:false, link:'https://leetcode.com/problems/count-good-nodes-in-binary-tree/' },
+      { id:'validate-bst', name:'Validate Binary Search Tree', diff:'Medium', faang:true, link:'https://leetcode.com/problems/validate-binary-search-tree/' },
+      { id:'kth-smallest-bst', name:'Kth Smallest Element in a BST', diff:'Medium', faang:true, link:'https://leetcode.com/problems/kth-smallest-element-in-a-bst/' },
+      { id:'construct-bt', name:'Construct Binary Tree from Preorder and Inorder Traversal', diff:'Medium', faang:true, link:'https://leetcode.com/problems/construct-binary-tree-from-preorder-and-inorder-traversal/' },
+      { id:'bt-max-path', name:'Binary Tree Maximum Path Sum', diff:'Hard', faang:true, link:'https://leetcode.com/problems/binary-tree-maximum-path-sum/' },
+      { id:'serialize-bt', name:'Serialize and Deserialize Binary Tree', diff:'Hard', faang:true, link:'https://leetcode.com/problems/serialize-and-deserialize-binary-tree/' },
+    ]
+  },
+  {
+    id: 'tries',
+    name: 'Tries',
+    color: '#14b8a6',
+    month: 2,
+    problems: [
+      { id:'impl-trie', name:'Implement Trie (Prefix Tree)', diff:'Medium', faang:true, link:'https://leetcode.com/problems/implement-trie-prefix-tree/' },
+      { id:'add-search-words', name:'Design Add and Search Words Data Structure', diff:'Medium', faang:true, link:'https://leetcode.com/problems/design-add-and-search-words-data-structure/' },
+      { id:'word-search-2', name:'Word Search II', diff:'Hard', faang:true, link:'https://leetcode.com/problems/word-search-ii/' },
+    ]
+  },
+  {
+    id: 'heap',
+    name: 'Heap / Priority Queue',
+    color: '#f43f5e',
+    month: 3,
+    problems: [
+      { id:'kth-largest-stream', name:'Kth Largest Element in a Stream', diff:'Easy', faang:false, link:'https://leetcode.com/problems/kth-largest-element-in-a-stream/' },
+      { id:'last-stone', name:'Last Stone Weight', diff:'Easy', faang:false, link:'https://leetcode.com/problems/last-stone-weight/' },
+      { id:'k-closest-points', name:'K Closest Points to Origin', diff:'Medium', faang:true, link:'https://leetcode.com/problems/k-closest-points-to-origin/' },
+      { id:'kth-largest-arr', name:'Kth Largest Element in an Array', diff:'Medium', faang:true, link:'https://leetcode.com/problems/kth-largest-element-in-an-array/' },
+      { id:'task-scheduler', name:'Task Scheduler', diff:'Medium', faang:true, link:'https://leetcode.com/problems/task-scheduler/' },
+      { id:'design-twitter', name:'Design Twitter', diff:'Medium', faang:true, link:'https://leetcode.com/problems/design-twitter/' },
+      { id:'find-median', name:'Find Median from Data Stream', diff:'Hard', faang:true, link:'https://leetcode.com/problems/find-median-from-data-stream/' },
+    ]
+  },
+  {
+    id: 'backtracking',
+    name: 'Backtracking',
+    color: '#84cc16',
+    month: 3,
+    problems: [
+      { id:'subsets', name:'Subsets', diff:'Medium', faang:true, link:'https://leetcode.com/problems/subsets/' },
+      { id:'combo-sum', name:'Combination Sum', diff:'Medium', faang:true, link:'https://leetcode.com/problems/combination-sum/' },
+      { id:'permutations', name:'Permutations', diff:'Medium', faang:true, link:'https://leetcode.com/problems/permutations/' },
+      { id:'subsets-2', name:'Subsets II', diff:'Medium', faang:false, link:'https://leetcode.com/problems/subsets-ii/' },
+      { id:'combo-sum-2', name:'Combination Sum II', diff:'Medium', faang:false, link:'https://leetcode.com/problems/combination-sum-ii/' },
+      { id:'word-search', name:'Word Search', diff:'Medium', faang:true, link:'https://leetcode.com/problems/word-search/' },
+      { id:'palindrome-part', name:'Palindrome Partitioning', diff:'Medium', faang:true, link:'https://leetcode.com/problems/palindrome-partitioning/' },
+      { id:'letter-combo', name:'Letter Combinations of a Phone Number', diff:'Medium', faang:true, link:'https://leetcode.com/problems/letter-combinations-of-a-phone-number/' },
+      { id:'n-queens', name:'N-Queens', diff:'Hard', faang:true, link:'https://leetcode.com/problems/n-queens/' },
+    ]
+  },
+  {
+    id: 'graphs',
+    name: 'Graphs',
+    color: '#6366f1',
+    month: 3,
+    problems: [
+      { id:'num-islands', name:'Number of Islands', diff:'Medium', faang:true, link:'https://leetcode.com/problems/number-of-islands/' },
+      { id:'clone-graph', name:'Clone Graph', diff:'Medium', faang:true, link:'https://leetcode.com/problems/clone-graph/' },
+      { id:'max-area-island', name:'Max Area of Island', diff:'Medium', faang:true, link:'https://leetcode.com/problems/max-area-of-island/' },
+      { id:'pacific-atlantic', name:'Pacific Atlantic Water Flow', diff:'Medium', faang:true, link:'https://leetcode.com/problems/pacific-atlantic-water-flow/' },
+      { id:'surrounded-regions', name:'Surrounded Regions', diff:'Medium', faang:false, link:'https://leetcode.com/problems/surrounded-regions/' },
+      { id:'rotting-oranges', name:'Rotting Oranges', diff:'Medium', faang:true, link:'https://leetcode.com/problems/rotting-oranges/' },
+      { id:'walls-gates', name:'Walls and Gates', diff:'Medium', faang:true, link:'https://leetcode.com/problems/walls-and-gates/' },
+      { id:'course-schedule', name:'Course Schedule', diff:'Medium', faang:true, link:'https://leetcode.com/problems/course-schedule/' },
+      { id:'course-schedule-2', name:'Course Schedule II', diff:'Medium', faang:true, link:'https://leetcode.com/problems/course-schedule-ii/' },
+      { id:'num-connected', name:'Number of Connected Components', diff:'Medium', faang:true, link:'https://leetcode.com/problems/number-of-connected-components-in-an-undirected-graph/' },
+      { id:'graph-valid-tree', name:'Graph Valid Tree', diff:'Medium', faang:true, link:'https://leetcode.com/problems/graph-valid-tree/' },
+      { id:'redundant-conn', name:'Redundant Connection', diff:'Medium', faang:false, link:'https://leetcode.com/problems/redundant-connection/' },
+      { id:'word-ladder', name:'Word Ladder', diff:'Hard', faang:true, link:'https://leetcode.com/problems/word-ladder/' },
+    ]
+  },
+  {
+    id: 'adv-graphs',
+    name: 'Advanced Graphs',
+    color: '#7c3aed',
+    month: 4,
+    problems: [
+      { id:'reconstruct-itin', name:'Reconstruct Itinerary', diff:'Hard', faang:true, link:'https://leetcode.com/problems/reconstruct-itinerary/' },
+      { id:'min-cost-connect', name:'Min Cost to Connect All Points', diff:'Medium', faang:false, link:'https://leetcode.com/problems/min-cost-to-connect-all-points/' },
+      { id:'network-delay', name:'Network Delay Time', diff:'Medium', faang:true, link:'https://leetcode.com/problems/network-delay-time/' },
+      { id:'swim-rising-water', name:'Swim in Rising Water', diff:'Hard', faang:false, link:'https://leetcode.com/problems/swim-in-rising-water/' },
+      { id:'alien-dict', name:'Alien Dictionary', diff:'Hard', faang:true, link:'https://leetcode.com/problems/alien-dictionary/' },
+      { id:'cheapest-flights', name:'Cheapest Flights Within K Stops', diff:'Medium', faang:true, link:'https://leetcode.com/problems/cheapest-flights-within-k-stops/' },
+    ]
+  },
+  {
+    id: 'dp-1d',
+    name: '1-D Dynamic Programming',
+    color: '#f59e0b',
+    month: 4,
+    problems: [
+      { id:'nth-tribonacci', name:'N-th Tribonacci Number', diff:'Easy', faang:false, link:'https://leetcode.com/problems/n-th-tribonacci-number/' },
+      { id:'max-profit-dp', name:'Best Time to Buy and Sell Stock (DP View)', diff:'Easy', faang:true, link:'https://leetcode.com/problems/best-time-to-buy-and-sell-stock/' },
+      { id:'climbing-stairs', name:'Climbing Stairs', diff:'Easy', faang:true, link:'https://leetcode.com/problems/climbing-stairs/' },
+      { id:'min-cost-stairs', name:'Min Cost Climbing Stairs', diff:'Easy', faang:false, link:'https://leetcode.com/problems/min-cost-climbing-stairs/' },
+      { id:'house-robber', name:'House Robber', diff:'Medium', faang:true, link:'https://leetcode.com/problems/house-robber/' },
+      { id:'house-robber-2', name:'House Robber II', diff:'Medium', faang:true, link:'https://leetcode.com/problems/house-robber-ii/' },
+      { id:'longest-palindromic', name:'Longest Palindromic Substring', diff:'Medium', faang:true, link:'https://leetcode.com/problems/longest-palindromic-substring/' },
+      { id:'palindromic-substrings', name:'Palindromic Substrings', diff:'Medium', faang:false, link:'https://leetcode.com/problems/palindromic-substrings/' },
+      { id:'decode-ways', name:'Decode Ways', diff:'Medium', faang:true, link:'https://leetcode.com/problems/decode-ways/' },
+      { id:'coin-change', name:'Coin Change', diff:'Medium', faang:true, link:'https://leetcode.com/problems/coin-change/' },
+      { id:'max-product-sub', name:'Maximum Product Subarray', diff:'Medium', faang:true, link:'https://leetcode.com/problems/maximum-product-subarray/' },
+      { id:'word-break', name:'Word Break', diff:'Medium', faang:true, link:'https://leetcode.com/problems/word-break/' },
+      { id:'lis', name:'Longest Increasing Subsequence', diff:'Medium', faang:true, link:'https://leetcode.com/problems/longest-increasing-subsequence/' },
+      { id:'partition-equal', name:'Partition Equal Subset Sum', diff:'Medium', faang:true, link:'https://leetcode.com/problems/partition-equal-subset-sum/' },
+    ]
+  },
+  {
+    id: 'dp-2d',
+    name: '2-D Dynamic Programming',
+    color: '#10b981',
+    month: 4,
+    problems: [
+      { id:'unique-paths', name:'Unique Paths', diff:'Medium', faang:true, link:'https://leetcode.com/problems/unique-paths/' },
+      { id:'lcs', name:'Longest Common Subsequence', diff:'Medium', faang:true, link:'https://leetcode.com/problems/longest-common-subsequence/' },
+      { id:'best-stock-cooldown', name:'Best Time to Buy and Sell Stock with Cooldown', diff:'Medium', faang:true, link:'https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-cooldown/' },
+      { id:'coin-change-2', name:'Coin Change II', diff:'Medium', faang:true, link:'https://leetcode.com/problems/coin-change-ii/' },
+      { id:'target-sum', name:'Target Sum', diff:'Medium', faang:true, link:'https://leetcode.com/problems/target-sum/' },
+      { id:'interleaving-str', name:'Interleaving String', diff:'Medium', faang:false, link:'https://leetcode.com/problems/interleaving-string/' },
+      { id:'longest-inc-path', name:'Longest Increasing Path in a Matrix', diff:'Hard', faang:true, link:'https://leetcode.com/problems/longest-increasing-path-in-a-matrix/' },
+      { id:'distinct-subseq', name:'Distinct Subsequences', diff:'Hard', faang:false, link:'https://leetcode.com/problems/distinct-subsequences/' },
+      { id:'edit-distance', name:'Edit Distance', diff:'Medium', faang:true, link:'https://leetcode.com/problems/edit-distance/' },
+      { id:'burst-balloons', name:'Burst Balloons', diff:'Hard', faang:true, link:'https://leetcode.com/problems/burst-balloons/' },
+      { id:'regex-match', name:'Regular Expression Matching', diff:'Hard', faang:true, link:'https://leetcode.com/problems/regular-expression-matching/' },
+    ]
+  },
+  {
+    id: 'greedy',
+    name: 'Greedy',
+    color: '#fb923c',
+    month: 5,
+    problems: [
+      { id:'max-subarray', name:'Maximum Subarray', diff:'Medium', faang:true, link:'https://leetcode.com/problems/maximum-subarray/' },
+      { id:'jump-game', name:'Jump Game', diff:'Medium', faang:true, link:'https://leetcode.com/problems/jump-game/' },
+      { id:'jump-game-2', name:'Jump Game II', diff:'Medium', faang:true, link:'https://leetcode.com/problems/jump-game-ii/' },
+      { id:'gas-station', name:'Gas Station', diff:'Medium', faang:true, link:'https://leetcode.com/problems/gas-station/' },
+      { id:'hand-straights', name:'Hand of Straights', diff:'Medium', faang:false, link:'https://leetcode.com/problems/hand-of-straights/' },
+      { id:'merge-triplets', name:'Merge Triplets to Form Target Triplet', diff:'Medium', faang:false, link:'https://leetcode.com/problems/merge-triplets-to-form-target-triplet/' },
+      { id:'partition-labels', name:'Partition Labels', diff:'Medium', faang:true, link:'https://leetcode.com/problems/partition-labels/' },
+      { id:'valid-paren-str', name:'Valid Parenthesis String', diff:'Medium', faang:true, link:'https://leetcode.com/problems/valid-parenthesis-string/' },
+    ]
+  },
+  {
+    id: 'intervals',
+    name: 'Intervals',
+    color: '#0ea5e9',
+    month: 5,
+    problems: [
+      { id:'insert-interval', name:'Insert Interval', diff:'Medium', faang:true, link:'https://leetcode.com/problems/insert-interval/' },
+      { id:'merge-intervals', name:'Merge Intervals', diff:'Medium', faang:true, link:'https://leetcode.com/problems/merge-intervals/' },
+      { id:'non-overlap', name:'Non-Overlapping Intervals', diff:'Medium', faang:true, link:'https://leetcode.com/problems/non-overlapping-intervals/' },
+      { id:'meeting-rooms', name:'Meeting Rooms', diff:'Easy', faang:true, link:'https://leetcode.com/problems/meeting-rooms/' },
+      { id:'meeting-rooms-2', name:'Meeting Rooms II', diff:'Medium', faang:true, link:'https://leetcode.com/problems/meeting-rooms-ii/' },
+      { id:'min-interval-query', name:'Minimum Interval to Include Each Query', diff:'Hard', faang:false, link:'https://leetcode.com/problems/minimum-interval-to-include-each-query/' },
+    ]
+  },
+  {
+    id: 'math-geo',
+    name: 'Math & Geometry',
+    color: '#d946ef',
+    month: 5,
+    problems: [
+      { id:'rotate-image', name:'Rotate Image', diff:'Medium', faang:true, link:'https://leetcode.com/problems/rotate-image/' },
+      { id:'spiral-matrix', name:'Spiral Matrix', diff:'Medium', faang:true, link:'https://leetcode.com/problems/spiral-matrix/' },
+      { id:'set-matrix-zeros', name:'Set Matrix Zeroes', diff:'Medium', faang:true, link:'https://leetcode.com/problems/set-matrix-zeroes/' },
+      { id:'happy-number', name:'Happy Number', diff:'Easy', faang:false, link:'https://leetcode.com/problems/happy-number/' },
+      { id:'plus-one', name:'Plus One', diff:'Easy', faang:false, link:'https://leetcode.com/problems/plus-one/' },
+      { id:'pow-x-n', name:'Pow(x, n)', diff:'Medium', faang:true, link:'https://leetcode.com/problems/powx-n/' },
+      { id:'multiply-strings', name:'Multiply Strings', diff:'Medium', faang:false, link:'https://leetcode.com/problems/multiply-strings/' },
+      { id:'detect-squares', name:'Detect Squares', diff:'Medium', faang:false, link:'https://leetcode.com/problems/detect-squares/' },
+    ]
+  },
+  {
+    id: 'bit-manip',
+    name: 'Bit Manipulation',
+    color: '#78716c',
+    month: 5,
+    problems: [
+      { id:'single-number', name:'Single Number', diff:'Easy', faang:true, link:'https://leetcode.com/problems/single-number/' },
+      { id:'num-1-bits', name:'Number of 1 Bits', diff:'Easy', faang:true, link:'https://leetcode.com/problems/number-of-1-bits/' },
+      { id:'counting-bits', name:'Counting Bits', diff:'Easy', faang:false, link:'https://leetcode.com/problems/counting-bits/' },
+      { id:'reverse-bits', name:'Reverse Bits', diff:'Easy', faang:true, link:'https://leetcode.com/problems/reverse-bits/' },
+      { id:'missing-number', name:'Missing Number', diff:'Easy', faang:true, link:'https://leetcode.com/problems/missing-number/' },
+      { id:'sum-two-ints', name:'Sum of Two Integers', diff:'Medium', faang:true, link:'https://leetcode.com/problems/sum-of-two-integers/' },
+      { id:'reverse-int', name:'Reverse Integer', diff:'Medium', faang:false, link:'https://leetcode.com/problems/reverse-integer/' },
+    ]
+  },
+];
+
+// ══════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════
+const STORAGE_KEY = 'dsa-mastery-v1';
+
+let state = {
+  checkboxes: {},  // { problemId: { first: bool, understand: bool, perfect: bool } }
+  timers: {},      // { problemId: seconds }
+  totalTime: 0,
+  collapsed: {},   // { catId: bool }
+};
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      state = { ...state, ...parsed };
+    }
+  } catch (e) {}
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+// ══════════════════════════════════════════════
+//  TIMERS
+// ══════════════════════════════════════════════
+let globalTick = null;
+let problemTick = null;
+let activeProblemId = null;
+
+function startGlobalTimer() {
+  clearInterval(globalTick);
+  globalTick = setInterval(() => {
+    state.totalTime++;
+    renderGlobalTimer();
+    if (state.totalTime % 30 === 0) saveState();
+  }, 1000);
+}
+
+function pauseAllTimers() {
+  clearInterval(globalTick);
+  globalTick = null;
+  clearInterval(problemTick);
+  problemTick = null;
+}
+
+function resumeAllTimers() {
+  // Only resume the global timer — problem timer must be manually restarted
+  startGlobalTimer();
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    pauseAllTimers();
+  } else {
+    resumeAllTimers();
+  }
+});
+
+function formatTime(sec) {
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+function formatTimeShort(sec) {
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  if (h > 0) return `${h}h ${m}m`;
+  return `${m}m`;
+}
+
+function renderGlobalTimer() {
+  const el = document.getElementById('global-timer');
+  if (el) el.textContent = formatTime(state.totalTime);
+  const ov = document.getElementById('ov-time');
+  if (ov) ov.textContent = formatTimeShort(state.totalTime);
+}
+
+function toggleProblemTimer(pid) {
+  if (activeProblemId === pid) {
+    // pause current problem
+    clearInterval(problemTick);
+    problemTick = null;
+    activeProblemId = null;
+    updateTimerRow(pid, false);
+    saveState();
+  } else {
+    // pause the previously running problem first
+    if (activeProblemId) {
+      const prev = activeProblemId;
+      clearInterval(problemTick);
+      problemTick = null;
+      updateTimerRow(prev, false); // visually mark previous as paused
+    }
+    // start new problem
+    activeProblemId = pid;
+    if (!state.timers[pid]) state.timers[pid] = 0;
+    problemTick = setInterval(() => {
+      state.timers[pid]++;
+      updateTimerDisplay(pid);
+    }, 1000);
+    updateTimerRow(pid, true);
+    saveState();
+  }
+}
+
+function updateTimerDisplay(pid) {
+  const el = document.getElementById(`timer-display-${pid}`);
+  if (el) {
+    el.textContent = formatTime(state.timers[pid] || 0);
+    el.classList.toggle('active', pid === activeProblemId);
+  }
+}
+
+function updateTimerRow(pid, running) {
+  const row = document.getElementById(`row-${pid}`);
+  const btn = document.getElementById(`timer-btn-${pid}`);
+  const disp = document.getElementById(`timer-display-${pid}`);
+  if (row) row.classList.toggle('timer-active', running);
+  if (btn) {
+    btn.textContent = running ? '⏸' : '▶';
+    btn.classList.toggle('running', running);
+    btn.classList.toggle('pulsing', running);
+  }
+  if (disp) disp.classList.toggle('active', running);
+}
+
+// ══════════════════════════════════════════════
+//  FILTERS
+// ══════════════════════════════════════════════
+let activeFilter = 'all';
+
+function setFilter(f, btn) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  applyFilters();
+}
+
+function applyFilters() {
+  const q = (document.getElementById('search')?.value || '').toLowerCase();
+  let anyVisible = false;
+
+  CATEGORIES.forEach(cat => {
+    const section = document.getElementById(`cat-${cat.id}`);
+    if (!section) return;
+    const rows = section.querySelectorAll('tbody tr[data-id]');
+    let visCount = 0;
+
+    rows.forEach(row => {
+      const pid = row.dataset.id;
+      const pname = row.dataset.name.toLowerCase();
+      const pdiff = row.dataset.diff;
+      const pfaang = row.dataset.faang === 'true';
+      const cb = state.checkboxes[pid] || {};
+      const solved = cb.first || cb.understand || cb.perfect;
+
+      let show = true;
+      if (q && !pname.includes(q)) show = false;
+      if (activeFilter === 'Easy' && pdiff !== 'Easy') show = false;
+      if (activeFilter === 'Medium' && pdiff !== 'Medium') show = false;
+      if (activeFilter === 'Hard' && pdiff !== 'Hard') show = false;
+      if (activeFilter === 'faang' && !pfaang) show = false;
+      if (activeFilter === 'unsolved' && solved) show = false;
+
+      row.style.display = show ? '' : 'none';
+      if (show) visCount++;
+    });
+
+    section.style.display = visCount > 0 ? '' : 'none';
+    if (visCount > 0) anyVisible = true;
+  });
+
+  const pl = document.getElementById('problem-list');
+  let empty = pl.querySelector('.empty-state');
+  if (!anyVisible) {
+    if (!empty) {
+      empty = document.createElement('div');
+      empty.className = 'empty-state fade-in';
+      empty.innerHTML = '<div class="emoji">🔍</div><p>No problems match your filters.</p>';
+      pl.appendChild(empty);
+    }
+  } else {
+    if (empty) empty.remove();
+  }
+}
+
+// ══════════════════════════════════════════════
+//  CHECKBOX HANDLING
+// ══════════════════════════════════════════════
+function onCheckbox(pid, field) {
+  if (!state.checkboxes[pid]) state.checkboxes[pid] = {};
+  state.checkboxes[pid][field] = document.getElementById(`${pid}-${field}`).checked;
+  saveState();
+  updateRowState(pid);
+  updateStats();
+  updateSidebarProgress();
+}
+
+function updateRowState(pid) {
+  const cb = state.checkboxes[pid] || {};
+  const row = document.getElementById(`row-${pid}`);
+  if (row) row.classList.toggle('all-done', !!(cb.first && cb.understand && cb.perfect));
+}
+
+// ══════════════════════════════════════════════
+//  STATS
+// ══════════════════════════════════════════════
+function updateStats() {
+  let total = 0, firstCount = 0, understandCount = 0, perfectCount = 0, faangCount = 0;
+  let easyS = 0, mediumS = 0, hardS = 0;
+
+  CATEGORIES.forEach(cat => {
+    cat.problems.forEach(p => {
+      total++;
+      const cb = state.checkboxes[p.id] || {};
+      const any = cb.first || cb.understand || cb.perfect;
+      if (cb.first) firstCount++;
+      if (cb.understand) understandCount++;
+      if (cb.perfect) perfectCount++;
+      if (any && p.faang) faangCount++;
+      if (any) {
+        if (p.diff === 'Easy') easyS++;
+        else if (p.diff === 'Medium') mediumS++;
+        else if (p.diff === 'Hard') hardS++;
+      }
+    });
+  });
+
+  setText('hdr-total', total);
+  setText('hdr-solved', firstCount);
+  setText('hdr-easy', easyS);
+  setText('hdr-medium', mediumS);
+  setText('hdr-hard', hardS);
+  setText('ov-total', total);
+  setText('ov-perfected', perfectCount);
+  setText('ov-understood', understandCount);
+  setText('ov-faang', faangCount);
+
+  const bar = document.getElementById('global-bar');
+  if (bar) bar.style.width = `${total ? (firstCount / total * 100).toFixed(1) : 0}%`;
+}
+
+function setText(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = val;
+}
+
+// ══════════════════════════════════════════════
+//  SIDEBAR
+// ══════════════════════════════════════════════
+function renderSidebar() {
+  const aside = document.getElementById('sidebar');
+  const totalProbs = CATEGORIES.reduce((s, c) => s + c.problems.length, 0);
+  const totalSolved = CATEGORIES.reduce((s, c) => s + c.problems.filter(p => {
+    const cb = state.checkboxes[p.id] || {};
+    return cb.first || cb.understand || cb.perfect;
+  }).length, 0);
+
+  let html = `<div class="sidebar-title">Categories</div>`;
+  let prevMonth = -1;
+
+  CATEGORIES.forEach(cat => {
+    if (cat.month !== prevMonth) {
+      if (prevMonth >= 0) html += `<div class="sidebar-divider"></div>`;
+      const label = cat.month === 0 ? 'Pre-work' : `Month ${cat.month}`;
+      html += `<div class="sidebar-title" style="color:${monthColor(cat.month)}">${label}</div>`;
+      prevMonth = cat.month;
+    }
+    const solved = cat.problems.filter(p => {
+      const cb = state.checkboxes[p.id] || {};
+      return cb.first || cb.understand || cb.perfect;
+    }).length;
+    const pct = cat.problems.length ? Math.round(solved / cat.problems.length * 100) : 0;
+    html += `
+      <a class="sidebar-link" href="#cat-${cat.id}" id="sidebar-${cat.id}" onclick="scrollToSection('${cat.id}')">
+        <span class="cat-dot" style="background:${cat.color}"></span>
+        <span class="cat-name">${cat.name}</span>
+        <span class="cat-count" id="sidebar-count-${cat.id}">${solved}/${cat.problems.length}</span>
+      </a>`;
+  });
+
+  aside.innerHTML = html;
+}
+
+function updateSidebarProgress() {
+  CATEGORIES.forEach(cat => {
+    const solved = cat.problems.filter(p => {
+      const cb = state.checkboxes[p.id] || {};
+      return cb.first || cb.understand || cb.perfect;
+    }).length;
+    const el = document.getElementById(`sidebar-count-${cat.id}`);
+    if (el) el.textContent = `${solved}/${cat.problems.length}`;
+    const fill = document.getElementById(`cat-fill-${cat.id}`);
+    const pct = cat.problems.length ? solved / cat.problems.length * 100 : 0;
+    if (fill) fill.style.width = pct + '%';
+    const pctEl = document.getElementById(`cat-pct-${cat.id}`);
+    if (pctEl) pctEl.textContent = Math.round(pct) + '%';
+  });
+}
+
+function scrollToSection(id) {
+  const el = document.getElementById(`cat-${id}`);
+  if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+}
+
+function monthColor(m) {
+  return ['#a3e635','#60a5fa','#c084fc','#4ade80','#fbbf24','#f87171'][m] || '#94a3b8';
+}
+
+// ══════════════════════════════════════════════
+//  RENDER PROBLEMS
+// ══════════════════════════════════════════════
+function renderProblems() {
+  const container = document.getElementById('problem-list');
+  let html = '';
+
+  CATEGORIES.forEach(cat => {
+    const solved = cat.problems.filter(p => {
+      const cb = state.checkboxes[p.id] || {};
+      return cb.first || cb.understand || cb.perfect;
+    }).length;
+    const pct = cat.problems.length ? solved / cat.problems.length * 100 : 0;
+    const isCollapsed = state.collapsed[cat.id];
+
+    html += `
+    <div class="category-section fade-in" id="cat-${cat.id}">
+      <div class="category-header" onclick="toggleCollapse('${cat.id}')">
+        <span class="cat-badge" style="background:${cat.color}"></span>
+        <span class="cat-title">${cat.name}</span>
+        <span class="month-tag m${cat.month}">${cat.month === 0 ? 'Pre-work' : 'Month ' + cat.month}</span>
+        <div class="cat-meta">
+          <div class="cat-progress-mini">
+            <div class="cat-bar">
+              <div class="cat-bar-fill" id="cat-fill-${cat.id}" style="background:${cat.color};width:${pct}%"></div>
+            </div>
+            <span id="cat-pct-${cat.id}">${Math.round(pct)}%</span>
+          </div>
+          <span>${solved}/${cat.problems.length}</span>
+        </div>
+        <span class="cat-toggle${isCollapsed ? ' collapsed' : ''}" id="toggle-${cat.id}">▾</span>
+      </div>
+      <div id="body-${cat.id}" style="display:${isCollapsed ? 'none' : 'block'}">
+        <table class="problem-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Problem</th>
+              <th>Difficulty</th>
+              <th style="min-width:220px">
+                <span style="color:#3b82f6">First Try</span> &nbsp;·&nbsp;
+                <span style="color:#f59e0b">Understood</span> &nbsp;·&nbsp;
+                <span style="color:#22c55e">Perfected</span>
+              </th>
+              <th>Timer</th>
+            </tr>
+          </thead>
+          <tbody>`;
+
+    cat.problems.forEach((p, i) => {
+      const cb = state.checkboxes[p.id] || {};
+      const allDone = cb.first && cb.understand && cb.perfect;
+      const isActive = activeProblemId === p.id;
+      const pTime = state.timers[p.id] || 0;
+
+      html += `
+            <tr id="row-${p.id}" data-id="${p.id}" data-name="${p.name}" data-diff="${p.diff}" data-faang="${p.faang}" class="${allDone ? 'all-done' : ''}${isActive ? ' timer-active' : ''}">
+              <td class="td-num">${i + 1}</td>
+              <td>
+                <a class="problem-link" href="${p.link}" target="_blank" rel="noopener">
+                  ${p.name}
+                  <span class="ext-icon">↗</span>
+                </a>
+                ${p.faang ? '<span class="badge badge-faang">⭐ FAANG</span>' : ''}
+              </td>
+              <td><span class="badge badge-${p.diff.toLowerCase()}">${p.diff}</span></td>
+              <td class="checkboxes-cell">
+                <div class="cb-group">
+                  <div class="cb-item cb-first" data-tip="Solved at least once">
+                    <input type="checkbox" id="${p.id}-first" ${cb.first ? 'checked' : ''} onchange="onCheckbox('${p.id}','first')" />
+                    <label for="${p.id}-first">✓</label>
+                    <span class="cb-label">First Try</span>
+                  </div>
+                  <div class="cb-item cb-understand" data-tip="Fully understood the approach">
+                    <input type="checkbox" id="${p.id}-understand" ${cb.understand ? 'checked' : ''} onchange="onCheckbox('${p.id}','understand')" />
+                    <label for="${p.id}-understand">✓</label>
+                    <span class="cb-label">Understood</span>
+                  </div>
+                  <div class="cb-item cb-perfect" data-tip="Can solve optimally from memory">
+                    <input type="checkbox" id="${p.id}-perfect" ${cb.perfect ? 'checked' : ''} onchange="onCheckbox('${p.id}','perfect')" />
+                    <label for="${p.id}-perfect">✓</label>
+                    <span class="cb-label">Perfected</span>
+                  </div>
+                </div>
+              </td>
+              <td class="timer-cell">
+                <div class="timer-wrap">
+                  <button class="timer-btn${isActive ? ' running pulsing' : ''}" id="timer-btn-${p.id}" onclick="toggleProblemTimer('${p.id}')" data-tip="${isActive ? 'Pause timer' : 'Start problem timer'}">${isActive ? '⏸' : '▶'}</button>
+                  <span class="timer-display${isActive ? ' active' : ''}" id="timer-display-${p.id}">${formatTime(pTime)}</span>
+                </div>
+              </td>
+            </tr>`;
+    });
+
+    html += `
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+  });
+
+  container.innerHTML = html;
+}
+
+function toggleCollapse(catId) {
+  state.collapsed[catId] = !state.collapsed[catId];
+  const body = document.getElementById(`body-${catId}`);
+  const toggle = document.getElementById(`toggle-${catId}`);
+  if (body) body.style.display = state.collapsed[catId] ? 'none' : 'block';
+  if (toggle) toggle.classList.toggle('collapsed', state.collapsed[catId]);
+  saveState();
+}
+
+// ══════════════════════════════════════════════
+//  RESET
+// ══════════════════════════════════════════════
+function resetAll() {
+  if (!confirm('Reset ALL progress, checkboxes, and timers? This cannot be undone.')) return;
+  state = { checkboxes: {}, timers: {}, totalTime: 0, collapsed: {} };
+  if (activeProblemId) { clearInterval(problemTick); activeProblemId = null; }
+  saveState();
+  renderAll();
+}
+
+// ══════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════
+function renderAll() {
+  renderSidebar();
+  renderProblems();
+  updateStats();
+  updateSidebarProgress();
+  renderGlobalTimer();
+}
+
+loadState();
+renderAll();
+startGlobalTimer();
+
+// Active sidebar link on scroll
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const id = entry.target.id.replace('cat-', '');
+      document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+      const active = document.getElementById(`sidebar-${id}`);
+      if (active) active.classList.add('active');
+    }
+  });
+}, { rootMargin: '-20% 0px -70% 0px' });
+
+CATEGORIES.forEach(cat => {
+  const el = document.getElementById(`cat-${cat.id}`);
+  if (el) observer.observe(el);
+});
+</script>
+</body>
+</html>
